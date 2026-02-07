@@ -1,0 +1,7 @@
+{
+    "dart.flutterSdkPath": "fvm/default",
+    "editor.codeActionsOnSave": {
+        "source.fixAll": "explicit"
+    },
+    "dart.projectSearchDepth": 5
+}
