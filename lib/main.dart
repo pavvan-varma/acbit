@@ -11,16 +11,26 @@ import 'ui/screens/splash_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Hive
-  await HiveRepository().init();
+  // Initialize Services with Error Handling
+  NotificationService? notifService;
+  try {
+    // Initialize Hive
+    await HiveRepository().init();
 
-  // Initialize Notifications
-  final notifService = NotificationService();
-  await notifService.init();
+    // Initialize Notifications
+    notifService = NotificationService();
+    await notifService.init();
+  } catch (e) {
+    debugPrint("Initialization error: $e");
+    // We continue so the app at least boots, even if some features are limited
+  }
 
   runApp(
     ProviderScope(
-      overrides: [notificationServiceProvider.overrideWithValue(notifService)],
+      overrides: [
+        if (notifService != null)
+          notificationServiceProvider.overrideWithValue(notifService),
+      ],
       child: const AcbitApp(),
     ),
   );
