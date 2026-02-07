@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../logic/habit_provider.dart';
 import '../../logic/record_provider.dart';
-import '../../data/models/habit.dart';
 import '../widgets/habit_item.dart';
 import 'settings_screen.dart';
 
