@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repository.dart';
-import 'habit_provider.dart'; // for repositoryProvider
+import 'habit_provider.dart';
+import 'notification_service.dart';
 
 final settingsProvider = NotifierProvider<SettingsNotifier, SettingsState>(
   SettingsNotifier.new,
@@ -37,10 +38,12 @@ class SettingsState {
 
 class SettingsNotifier extends Notifier<SettingsState> {
   late HiveRepository _repo;
+  late NotificationService _notifs;
 
   @override
   SettingsState build() {
     _repo = ref.watch(repositoryProvider);
+    _notifs = ref.watch(notificationServiceProvider);
     return _loadSettings();
   }
 
@@ -70,16 +73,31 @@ class SettingsNotifier extends Notifier<SettingsState> {
     await _repo.settingsBox.put('wakeH', time.hour);
     await _repo.settingsBox.put('wakeM', time.minute);
     state = state.copyWith(wakeTime: time);
+    await _reschedule();
   }
 
   Future<void> setSleepTime(TimeOfDay time) async {
     await _repo.settingsBox.put('sleepH', time.hour);
     await _repo.settingsBox.put('sleepM', time.minute);
     state = state.copyWith(sleepTime: time);
+    await _reschedule();
   }
 
   Future<void> toggleNotifications(bool enable) async {
     await _repo.settingsBox.put('notificationsEnabled', enable);
     state = state.copyWith(notificationsEnabled: enable);
+    if (enable) {
+      await _reschedule();
+    } else {
+      await _notifs.cancelAll();
+    }
+  }
+
+  Future<void> _reschedule() async {
+    if (!state.notificationsEnabled) return;
+    await _notifs.cancelAll();
+    await _notifs.scheduleWaterReminders();
+    await _notifs.schedulePhoneNudges(state.wakeTime, state.sleepTime);
+    await ref.read(habitsProvider.notifier).rescheduleAllNotifications(state);
   }
 }

@@ -1,11 +1,13 @@
 import 'package:hive_flutter/hive_flutter.dart';
 import 'models/habit.dart';
 import 'models/day_record.dart';
+import 'models/note.dart';
 
 class HiveRepository {
   static const String habitBoxName = 'habits';
   static const String recordBoxName = 'records';
   static const String settingsBoxName = 'settings';
+  static const String notesBoxName = 'notes';
 
   static final HiveRepository _instance = HiveRepository._internal();
 
@@ -19,17 +21,34 @@ class HiveRepository {
     await Hive.initFlutter();
     // Register adapters - generated code will provide these
     Hive.registerAdapter(HabitTypeAdapter());
+    Hive.registerAdapter(ReminderTypeAdapter());
     Hive.registerAdapter(HabitAdapter());
     Hive.registerAdapter(DayRecordAdapter());
+    Hive.registerAdapter(NoteAdapter());
 
-    await Hive.openBox<Habit>(habitBoxName);
-    await Hive.openBox<DayRecord>(recordBoxName);
-    await Hive.openBox(settingsBoxName);
+    try {
+      await Hive.openBox<Habit>(habitBoxName);
+      await Hive.openBox<DayRecord>(recordBoxName);
+      await Hive.openBox(settingsBoxName);
+      await Hive.openBox<Note>(notesBoxName);
+    } catch (e) {
+      // If boxes are corrupted (e.g. Hive field mismatch or TypeId conflict), clear and restart
+      await Hive.deleteBoxFromDisk(habitBoxName);
+      await Hive.deleteBoxFromDisk(recordBoxName);
+      await Hive.deleteBoxFromDisk(settingsBoxName);
+      await Hive.deleteBoxFromDisk(notesBoxName);
+
+      await Hive.openBox<Habit>(habitBoxName);
+      await Hive.openBox<DayRecord>(recordBoxName);
+      await Hive.openBox(settingsBoxName);
+      await Hive.openBox<Note>(notesBoxName);
+    }
   }
 
   Box<Habit> get habitsBox => Hive.box<Habit>(habitBoxName);
   Box<DayRecord> get recordsBox => Hive.box<DayRecord>(recordBoxName);
   Box get settingsBox => Hive.box(settingsBoxName);
+  Box<Note> get notesBox => Hive.box<Note>(notesBoxName);
 
   // Settings Helpers
   DateTime? get installDate {

@@ -2,70 +2,83 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AcbitTheme {
-  static const Color primary = Color(0xFFFF6F00);
-  static const Color backgroundLight = Color(0xFFFAFAFA);
-  static const Color surfaceLight = Color(0xFFFFFFFF);
-  static const Color textLight = Color(0xFF333333);
-  static const Color secondaryTextLight = Color(0xFF757575);
-
-  static const Color backgroundDark = Color(0xFF1C1C1E);
-  static const Color surfaceDark = Color(0xFF2C2C2E);
-  static const Color textDark = Color(0xFFF2F2F2);
-  static const Color secondaryTextDark = Color(0xFFAAAAAA);
+  // Use a strictly restrained palette: Grayscale with a single accent
+  static const Color accent = Color(0xFF000000); // Black for extreme restraint
+  static const Color backgroundLight = Color(0xFFFFFFFF);
+  static const Color backgroundDark = Color(0xFF000000);
+  static const Color surfaceLight = Color(0xFFF5F5F7); // Apple-esque light gray
+  static const Color surfaceDark = Color(0xFF1C1C1E);
 
   static ThemeData light() {
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.light,
-      colorScheme: const ColorScheme.light(
-        primary: primary,
-        surface: surfaceLight,
-        onSurface: textLight,
-      ),
-      scaffoldBackgroundColor: backgroundLight,
-      textTheme: GoogleFonts.interTextTheme(
-        ThemeData.light().textTheme,
-      ).apply(bodyColor: textLight, displayColor: textLight),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: backgroundLight,
-        elevation: 0,
-        centerTitle: true,
-        titleTextStyle: TextStyle(
-          color: textLight,
-          fontSize: 20,
-          fontWeight: FontWeight.w600,
-        ),
-        iconTheme: IconThemeData(color: textLight),
-      ),
-      // Removed cardTheme to avoid type conflict. Styling is handled via local widget customization.
-    );
+    return _buildTheme(Brightness.light);
   }
 
   static ThemeData dark() {
+    return _buildTheme(Brightness.dark);
+  }
+
+  static ThemeData _buildTheme(Brightness brightness) {
+    final isDark = brightness == Brightness.dark;
+    final colorScheme = ColorScheme.fromSeed(
+      seedColor: accent,
+      brightness: brightness,
+      surface: isDark ? backgroundDark : backgroundLight,
+      onSurface: isDark ? Colors.white : Colors.black,
+      primary: isDark ? Colors.white : Colors.black,
+      secondary: isDark ? Colors.white60 : Colors.black54,
+    );
+
+    final baseTextTheme = isDark
+        ? ThemeData.dark().textTheme
+        : ThemeData.light().textTheme;
+
+    // Inter is a high-grade replacement for LINE Seed Sans if not available
+    final textTheme = GoogleFonts.interTextTheme(baseTextTheme).copyWith(
+      displayLarge: GoogleFonts.inter(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -1.0,
+      ),
+      headlineMedium: GoogleFonts.inter(
+        fontWeight: FontWeight.w600,
+        letterSpacing: -0.5,
+      ),
+      titleMedium: GoogleFonts.inter(fontWeight: FontWeight.w500),
+      bodyMedium: GoogleFonts.inter(fontWeight: FontWeight.w400, height: 1.5),
+      labelMedium: GoogleFonts.inter(
+        fontWeight: FontWeight.w500,
+        letterSpacing: 0.5,
+      ),
+    );
+
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: const ColorScheme.dark(
-        primary: primary,
-        surface: surfaceDark,
-        onSurface: textDark,
-      ),
-      scaffoldBackgroundColor: backgroundDark,
-      textTheme: GoogleFonts.interTextTheme(
-        ThemeData.dark().textTheme,
-      ).apply(bodyColor: textDark, displayColor: textDark),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: backgroundDark,
+      brightness: brightness,
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: isDark ? backgroundDark : backgroundLight,
+      textTheme: textTheme,
+      appBarTheme: AppBarTheme(
+        backgroundColor: isDark ? backgroundDark : backgroundLight,
         elevation: 0,
-        centerTitle: true,
-        titleTextStyle: TextStyle(
-          color: textDark,
-          fontSize: 20,
+        scrolledUnderElevation: 0,
+        centerTitle: false,
+        titleTextStyle: textTheme.titleMedium?.copyWith(
+          color: isDark ? Colors.white : Colors.black,
+          fontSize: 18,
           fontWeight: FontWeight.w600,
         ),
-        iconTheme: IconThemeData(color: textDark),
+        iconTheme: IconThemeData(
+          color: isDark ? Colors.white : Colors.black,
+          size: 20,
+        ),
       ),
-      // Removed cardTheme to avoid type conflict.
+      dividerTheme: DividerThemeData(
+        thickness: 0.5,
+        color: isDark ? Colors.white10 : Colors.black12,
+      ),
+      iconTheme: IconThemeData(
+        color: isDark ? Colors.white : Colors.black,
+        size: 24,
+      ),
     );
   }
 }
